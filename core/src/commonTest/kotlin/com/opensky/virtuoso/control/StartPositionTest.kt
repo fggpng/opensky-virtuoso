@@ -1,5 +1,6 @@
 package com.opensky.virtuoso.control
 
+import com.opensky.virtuoso.testing.nightClock
 import com.opensky.virtuoso.alignment.AlignmentManager
 import com.opensky.virtuoso.astronomy.GeoLocation
 import com.opensky.virtuoso.astronomy.math.DEG
@@ -27,7 +28,7 @@ class StartPositionTest {
         val sim = MountSimulator(gotoTimeScale = 25.0).start()
         val client = MountClient(UdpMountTransport("127.0.0.1", sim.boundPort), MountClient.Config(timeoutMs = 200, maxAttempts = 5))
         val scope = CoroutineScope(Dispatchers.Default + SupervisorJob())
-        val controller = MountController(client, AlignmentManager(), scope, OffsetAstroClock(), { site }, {
+        val controller = MountController(client, AlignmentManager(), scope, nightClock(), { site }, {
             ControllerConfig(minAltitudeDeg = -5.0, trackingUpdateMs = 400, pollIntervalMs = 300, gotoSpeedDegPerSec = 3.5 * 25)
         })
         try {
