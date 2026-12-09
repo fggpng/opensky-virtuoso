@@ -9,6 +9,8 @@ struct HomeView: View {
     let openTab: (AppTab) -> Void
     @State private var showManual = false
     @State private var showConnectHelp = false
+    @State private var joiningWifi = false
+    @State private var wifiError: String?
 
     var body: some View {
         let s = host.home.value
@@ -106,9 +108,31 @@ struct HomeView: View {
 
     // MARK: Conexión
 
+    /// Une el iPhone a la Wi-Fi de la montura y conecta. Si no logra unirse (montura apagada, otra
+    /// red, simulador) intenta conectar igual: puede que el iPhone ya esté en la red correcta.
+    @MainActor private func connectByWifi(_ s: HomeState, _ model: HomeModel) async {
+        joiningWifi = true
+        wifiError = nil
+        defer { joiningWifi = false }
+        do {
+            if try await MountWifi.join(prefix: s.settings.ssidPrefix, passphrase: s.settings.wifiPassphrase) == .joined {
+                try? await Task.sleep(for: .seconds(3))
+            }
+        } catch {
+            wifiError = MountWifi.message(for: error, prefix: s.settings.ssidPrefix)
+            if MountWifi.isUserCancel(error) { return }
+        }
+        model.connect(mode: ConnectionMode.mountWifi)
+    }
+
     @ViewBuilder private func connection(_ s: HomeState, _ model: HomeModel) -> some View {
         Section {
-            if s.session.connecting {
+            if joiningWifi {
+                HStack(spacing: 12) {
+                    ProgressView()
+                    Text("Uniéndose a la Wi-Fi «\(s.settings.ssidPrefix)…»")
+                }
+            } else if s.session.connecting {
                 HStack(spacing: 12) {
                     ProgressView()
                     Text(s.session.step ?? "Conectando…")
@@ -118,7 +142,7 @@ struct HomeView: View {
                 Button("Desconectar", role: .destructive) { model.disconnect() }
             } else {
                 Button {
-                    model.connect(mode: ConnectionMode.mountWifi)
+                    Task { await connectByWifi(s, model) }
                 } label: {
                     Label("Conectar por la Wi-Fi de la montura", systemImage: "wifi")
                 }
@@ -127,10 +151,13 @@ struct HomeView: View {
                 } label: {
                     Label("Probar con el simulador", systemImage: "cpu")
                 }
-                Hint("Une antes el iPhone a la red «\(s.settings.ssidPrefix)…» en Configuración › Wi-Fi. iOS dirá «Sin conexión a Internet»: es normal.")
+                Hint("La app une el iPhone a la red «\(s.settings.ssidPrefix)…» de la montura (iOS lo confirma la primera vez). Es normal que diga «Sin conexión a Internet».")
                 Button("Abrir Configuración") {
                     if let url = URL(string: UIApplication.openSettingsURLString) { UIApplication.shared.open(url) }
                 }
+            }
+            if let wifiError {
+                Text(wifiError).font(.callout).foregroundStyle(.orange)
             }
             if let error = s.session.error {
                 Text(error).font(.callout).foregroundStyle(.red)
@@ -238,8 +265,8 @@ struct ConnectHelpSheet: View {
             List {
                 Section("Wi-Fi de la montura") {
                     Text("1. Enciende la Virtuoso GTi y espera unos segundos.")
-                    Text("2. En Configuración › Wi-Fi, únete a la red «SynScan_…» (de fábrica no tiene contraseña).")
-                    Text("3. Vuelve a OpenSky y pulsa «Conectar por la Wi-Fi de la montura».")
+                    Text("2. Pulsa «Conectar por la Wi-Fi de la montura»: la app une el iPhone a la red «SynScan_…» (la primera vez iOS pide confirmarlo) y se conecta.")
+                    Text("3. Si no lo logra, únete a mano en Configuración › Wi-Fi (de fábrica la red no tiene contraseña) y vuelve a pulsar el botón.")
                     Text("La primera vez iOS pide permiso para la «red local»: acéptalo, sin él la app no puede hablar con la montura.")
                 }
                 Section("Simulador") {

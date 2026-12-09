@@ -1,47 +1,37 @@
-# Instalar OpenSky en el iPhone (sin pagar)
+# Instalar OpenSky en el iPhone (TestFlight)
 
-La app de iOS se publica en cada versión de GitHub como `opensky-virtuoso-N.ipa`, junto al APK de
-Android. Está hecha para **iOS 27** y pensada para el **iPhone 16 Pro Max** (pantalla de 6.9″,
-Dynamic Island y botón de Acción), pero funciona en cualquier iPhone con iOS 27.
+La app de iOS se llama **Telescopio GoTo** en App Store Connect («GoTo» bajo el ícono). Está hecha
+para **iOS 27** y pensada para el **iPhone 16 Pro Max**, pero funciona en cualquier iPhone con iOS 27.
 
-Como no está en la App Store, se instala con tu **Apple ID gratuito** y una herramienta de
-«sideloading». No hace falta pagar la cuenta de desarrollador de 99 USD/año.
-
-## Lo que implica una cuenta gratuita
-
-- **La firma dura 7 días.** Al caducar, la app no abre hasta volver a firmarla (tus ajustes,
-  objetos y catálogos se conservan). Sideloadly y SideStore pueden renovarla solos.
-- **Máximo 3 apps instaladas así** a la vez por Apple ID, y 10 identificadores de app por semana.
-  OpenSky trae una extensión (Live Activity y control del Centro de control) que en AltStore y
-  SideStore cuenta como otra app. Si llegas al límite, en Sideloadly marca
-  *Advanced options › Remove app extensions* (pierdes solo la Live Activity y el control).
-- **Modo de desarrollador**: iOS lo pide la primera vez (Configuración › Privacidad y seguridad ›
-  Modo de desarrollador › activar y reiniciar).
+Se distribuye por **TestFlight, solo en pruebas internas**: únicamente la cuenta de Apple Developer
+del dueño la ve y la instala. No pasa por la revisión de la App Store ni aparece en ella.
 
 En esta guía, **Configuración** es la app de ajustes del iPhone (en España se llama «Ajustes»).
 
-## Opción A: Sideloadly (desde una PC con Windows o una Mac)
+## Cómo llega cada versión
 
-1. Descarga **Sideloadly** de <https://sideloadly.io>. En Windows instala también **iTunes** o
-   **Dispositivos de Apple** (de la web de Apple o de la Microsoft Store) para que la PC vea el iPhone.
-2. Descarga el `.ipa` más reciente de
-   <https://github.com/fggpng/opensky-virtuoso/releases>.
-3. Conecta el iPhone por cable, desbloquéalo y acepta «Confiar en esta computadora».
-4. Abre Sideloadly, arrastra el `.ipa`, escribe tu Apple ID y pulsa **Start**. Te pedirá la
-   contraseña del Apple ID (y el código de verificación en dos pasos).
-5. En el iPhone: **Configuración › General › Admón. de dispositivos y VPN** › tu Apple ID (en
-   «App de desarrollador») › **Confiar**.
-6. Si iOS lo pide, activa el **Modo de desarrollador** y reinicia.
+- Cada publicación en `main` crea la versión 1.0.N: el APK en GitHub y, a la vez, la app firmada
+  subida a TestFlight (flujo «Compilar y publicar APK», `ios/scripts/testflight.sh`).
+- Cada compilación de TestFlight caduca a los **90 días**. El flujo **TestFlight** vuelve a subir la
+  última versión el día 1 de cada mes, así la instalada nunca caduca. También se lanza a mano desde
+  GitHub › Actions › TestFlight › *Run workflow*.
+- GitHub pausa las tareas programadas de un repositorio sin cambios durante 60 días y avisa por
+  correo; se reactiva en Actions › TestFlight › *Enable workflow*.
 
-Para no tener que conectarlo cada semana: en Sideloadly activa *Automatic refresh* y deja la PC
-encendida en la misma Wi-Fi que el iPhone (con «Sincronizar por Wi-Fi» activado en iTunes /
-Dispositivos de Apple).
+La firma usa estos secretos del repositorio (Settings › Secrets and variables › Actions):
+`APPLE_TEAM_ID`, `ASC_KEY_ID`, `ASC_ISSUER_ID` y `ASC_KEY_P8` (clave de la API de App Store Connect
+con rol Admin).
 
-## Opción B: SideStore (renueva la firma desde el propio iPhone)
+## Instalar
 
-SideStore se instala una vez con una PC y después renueva la firma de OpenSky desde el iPhone,
-sin cable. Sigue la guía oficial (<https://docs.sidestore.io>) y luego, en SideStore, pulsa **+** y
-elige el `.ipa` de OpenSky.
+1. En App Store Connect › **Telescopio GoTo** › **TestFlight** › **Pruebas internas**, crea un grupo
+   (por ejemplo «Yo») y agrégate.
+2. En el iPhone instala **TestFlight** desde la App Store y abre la invitación que llega por correo
+   (o la que aparece directamente en TestFlight con la misma cuenta de Apple).
+3. Pulsa **Instalar**. En la ficha de la app en TestFlight activa **Actualizaciones automáticas**.
+
+Si antes tenías la versión instalada con Sideloadly, bórrala primero (se pierden sus ajustes) y
+desactiva el Modo de desarrollador en Configuración › Privacidad y seguridad: ya no hace falta.
 
 ## Primer arranque
 
@@ -56,9 +46,10 @@ iOS pedirá tres permisos; acéptalos:
 ## Conectar la montura
 
 1. Enciende la Virtuoso GTi.
-2. En **Configuración › Wi-Fi** únete a la red **SynScan_…**. iOS dirá «Sin conexión a Internet»: es
-   normal (iOS no deja que una app se una sola a una Wi-Fi sin la cuenta de pago).
-3. En OpenSky, **Inicio › Conectar por la Wi-Fi de la montura**.
+2. En la app, **Inicio › Conectar por la Wi-Fi de la montura**: une el iPhone a la red
+   **SynScan_…** (la primera vez iOS pide confirmarlo) y se conecta. iOS dirá «Sin conexión a
+   Internet»: es normal.
+3. Si no logra unirse, únete a mano en **Configuración › Wi-Fi** y vuelve a pulsar el botón.
 
 Sin la montura, **Probar con el simulador** responde a los mismos comandos.
 
@@ -86,15 +77,15 @@ el brillo al mínimo.
 
 ## Actualizar
 
-Descarga el `.ipa` nuevo y vuelve a instalarlo igual (mismo Apple ID): se conservan los datos.
-La app no puede actualizarse sola en iOS.
+TestFlight instala sola cada versión nueva si activaste las actualizaciones automáticas; si no,
+ábrela y pulsa **Actualizar**. Se conservan los datos.
 
 ## Diferencias con Android
 
 | | Android | iOS |
 |---|---|---|
-| Unirse a la Wi-Fi SynScan | La app la pide sola | En Configuración › Wi-Fi |
+| Unirse a la Wi-Fi SynScan | La app la pide sola | La app la pide sola (iOS lo confirma) |
 | Con la pantalla bloqueada | Servicio en primer plano | Ubicación en segundo plano (indicador azul) |
-| Actualizaciones | Desde la app | Reinstalar el `.ipa` |
+| Actualizaciones | Desde la app | TestFlight (automáticas) |
 | DETENER sin abrir la app | Notificación | Live Activity, botón de Acción, Centro de control, Siri |
 | Brújula | Modelo magnético WMM de Android | Declinación de iOS (rumbo verdadero − magnético) |

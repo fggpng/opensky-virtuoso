@@ -80,8 +80,8 @@ jobs:
             app/build/reports/
           if-no-files-found: ignore
 
-  # La misma versión para iOS: OpenSky.ipa sin firmar en la misma release (se instala con
-  # Sideloadly o SideStore y un Apple ID gratuito; ver docs/instalar-en-iphone.md).
+  # La misma versión para iOS: firmada con la cuenta de Apple Developer y subida a TestFlight
+  # (pruebas internas, solo para el dueño). Ver docs/instalar-en-iphone.md.
   ios:
     needs: release
     runs-on: xcode-27
@@ -98,23 +98,20 @@ jobs:
 
       - uses: gradle/actions/setup-gradle@v4
 
-      - name: Núcleo, proyecto de Xcode e IPA
-        run: ios/scripts/build-ipa.sh "$VERSION_CODE"
-
-      - name: Añadir la IPA a la release
+      - name: Firmar y subir a TestFlight
         env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          OUT="opensky-virtuoso-${VERSION_CODE}.ipa"
-          cp build/OpenSky.ipa "$OUT"
-          gh release upload "v1.0.${VERSION_CODE}" "$OUT" --clobber
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+        run: ios/scripts/testflight.sh "$VERSION_CODE" "$VERSION_CODE.0"
 
-      - name: Guardar informes si algo falla
+      - name: Guardar registros si algo falla
         if: failure()
         uses: actions/upload-artifact@v4
         with:
-          name: informes-ios
+          name: registros-testflight
           path: |
-            core/build/reports/
-            build/xcodebuild.log
+            build/archive.log
+            build/export.log
           if-no-files-found: ignore
