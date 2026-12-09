@@ -2,7 +2,7 @@
 
 App para **Android** (Kotlin + Jetpack Compose) e **iOS 27** (SwiftUI) que controla la montura **Sky-Watcher Virtuoso GTi 150P** por Wi-Fi: alineación por estrellas con ajuste matricial por mínimos cuadrados, GoTo, seguimiento alt-az en lazo cerrado, catálogo Tycho-2, Sistema Solar, cometas/asteroides y puente para **Stellarium**. Las dos apps comparten el núcleo en Kotlin Multiplatform (astronomía, protocolo, alineación, control y la lógica de las pantallas).
 
-**iPhone**: cada versión publica también `opensky-virtuoso-N.ipa`; se instala gratis con tu Apple ID siguiendo [docs/instalar-en-iphone.md](docs/instalar-en-iphone.md).
+**iPhone**: cada versión se firma y se sube a TestFlight (pruebas internas, solo para el dueño de la cuenta de Apple Developer); ver [docs/instalar-en-iphone.md](docs/instalar-en-iphone.md).
 
 > ⚠️ **Sol**: nunca apuntes al Sol sin un filtro solar certificado de apertura completa (y el buscador tapado). La app bloquea el GoTo al Sol y a objetivos a menos de 15° de él salvo confirmación explícita, y el puente Stellarium/LX200 nunca permite esa zona.
 
@@ -77,7 +77,8 @@ Requisitos: Android Studio con soporte de **AGP 9.5** (Gradle 9.6, JDK 17+), SDK
 
 La app de iOS se compila en un Mac de GitHub Actions (no hace falta tener Mac): `ios/scripts/build-ipa.sh`
 corre las pruebas nativas del núcleo, genera `OpenSkyCore.xcframework`, el proyecto de Xcode con XcodeGen y
-la `.ipa` sin firmar.
+una `.ipa` sin firmar para comprobar las ramas; `ios/scripts/testflight.sh` la firma con la cuenta de Apple
+Developer y la sube a TestFlight.
 
 Versiones fijadas en `gradle/libs.versions.toml` (Kotlin 2.4.21, Compose BOM 2026.09.00, etc.). AGP 9 compila Kotlin de forma integrada, por eso **no** se aplica `org.jetbrains.kotlin.android`.
 

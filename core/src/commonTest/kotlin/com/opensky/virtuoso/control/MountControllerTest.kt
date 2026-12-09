@@ -1,5 +1,6 @@
 package com.opensky.virtuoso.control
 
+import com.opensky.virtuoso.testing.nightClock
 import com.opensky.virtuoso.alignment.AlignmentManager
 import com.opensky.virtuoso.alignment.AlignmentMode
 import com.opensky.virtuoso.alignment.PointingModel
@@ -44,7 +45,7 @@ class MountControllerTest {
         val sim = MountSimulator(gotoTimeScale = 25.0).start()
         val client = MountClient(UdpMountTransport("127.0.0.1", sim.boundPort), MountClient.Config(timeoutMs = 200, maxAttempts = 5))
         val scope = CoroutineScope(Dispatchers.Default + SupervisorJob())
-        val clock = OffsetAstroClock()
+        val clock = nightClock()
         val alignment = AlignmentManager()
         var trackingMode = TrackingMode.VISUAL
         val controller = MountController(client, alignment, scope, clock, { site }, {
@@ -160,7 +161,7 @@ class MountControllerTest {
         val sim = MountSimulator(gotoTimeScale = 25.0).start()
         val client = MountClient(UdpMountTransport("127.0.0.1", sim.boundPort), MountClient.Config(timeoutMs = 200, maxAttempts = 5))
         val scope = CoroutineScope(Dispatchers.Default + SupervisorJob())
-        val clock = OffsetAstroClock()
+        val clock = nightClock()
         val alignment = AlignmentManager()
         val controller = MountController(client, alignment, scope, clock, { site }, {
             ControllerConfig(minAltitudeDeg = -5.0, trackingUpdateMs = 400, pollIntervalMs = 300, gotoSpeedDegPerSec = 3.5 * 25)

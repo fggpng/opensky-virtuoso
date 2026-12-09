@@ -1,5 +1,6 @@
 package com.opensky.virtuoso.control
 
+import com.opensky.virtuoso.testing.nightClock
 import com.opensky.virtuoso.alignment.AlignmentManager
 import com.opensky.virtuoso.astronomy.AstroEngine
 import com.opensky.virtuoso.astronomy.AstroTime
@@ -55,7 +56,7 @@ class FailureModesTest {
         val sim = MountSimulator(gotoTimeScale = 25.0).start()
         val client = MountClient(UdpMountTransport("127.0.0.1", sim.boundPort), MountClient.Config(timeoutMs = 150, maxAttempts = 3))
         val scope = CoroutineScope(Dispatchers.Default + SupervisorJob())
-        val clock = OffsetAstroClock()
+        val clock = nightClock()
         val alignment = AlignmentManager()
         val controller = MountController(client, alignment, scope, clock, { site }, cfg, siteKnown)
         try {

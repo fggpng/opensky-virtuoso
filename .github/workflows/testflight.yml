@@ -1,0 +1,57 @@
+# Sube la app de iOS a TestFlight (solo pruebas internas: únicamente la cuenta del dueño).
+# Cada compilación de TestFlight caduca a los 90 días; esta tarea vuelve a subir la última versión
+# publicada el día 1 de cada mes, así la instalada no caduca. También se puede lanzar a mano.
+# Las versiones nuevas las sube el flujo «Compilar y publicar APK» al publicar en main.
+name: TestFlight
+
+on:
+  schedule:
+    - cron: "17 15 1 * *"
+  workflow_dispatch:
+  push:
+    branches: [testflight-check]
+    paths-ignore: ["**.md", "docs/**"]
+
+concurrency:
+  group: testflight
+  cancel-in-progress: false
+
+jobs:
+  testflight:
+    runs-on: xcode-27
+    timeout-minutes: 75
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - uses: gradle/actions/setup-gradle@v4
+
+      - name: Versión publicada más reciente
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG=$(gh api "repos/${{ github.repository }}/releases/latest" --jq .tag_name)
+          echo "N=${TAG##*.}" >> "$GITHUB_ENV"
+          echo "Última versión: $TAG"
+
+      - name: Firmar y subir a TestFlight
+        env:
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+        run: ios/scripts/testflight.sh "$N" "$N.${{ github.run_number }}"
+
+      - name: Guardar registros si algo falla
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: registros-testflight
+          path: |
+            build/archive.log
+            build/export.log
+          if-no-files-found: ignore

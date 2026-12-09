@@ -227,7 +227,7 @@ struct AboutView: View {
                     Label("Versiones nuevas en GitHub", systemImage: "arrow.down.app")
                 }
             } footer: {
-                Text("En iOS la app no se puede actualizar sola: descarga el .ipa nuevo y vuelve a instalarlo con Sideloadly o SideStore (se conservan tus ajustes y catálogos). Con un Apple ID gratuito la firma dura 7 días.")
+                Text("Las versiones nuevas llegan por TestFlight: con las actualizaciones automáticas activadas se instalan solas y se conservan tus ajustes y catálogos.")
             }
             Section {
                 Text("Catálogo de cielo profundo: OpenNGC (CC-BY-SA-4.0). Estrellas: Tycho-2 (CDS). Cometas: Minor Planet Center. Asteroides: JPL Small-Body Database.")
